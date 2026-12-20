@@ -170,3 +170,41 @@ test("invalid empty prompt and no-available-nodes fail cleanly", async () => {
   assert.equal(noNodeJob.status, JobStatus.FAILED);
   assert.match(noNodeJob.result?.error ?? "", /No available nodes/i);
 });
+
+test("model-aware scheduling restricts SDXL Lightning to 6 GB+ RAM nodes", async () => {
+  const swarm = createDemoSwarm(new MemoryStorage());
+  swarm.start();
+
+  const job = await swarm.submit({
+    prompt: "High-RAM architectural dome",
+    mode: JobMode.IMAGE_TILES,
+    model: "sdxl-lightning-q4",
+    steps: 6,
+  });
+
+  assert.equal(job.status, JobStatus.COMPLETED);
+  const assignedNames = job.assigned_nodes.map((id) => swarm.nodes[id]?.name);
+  assert.deepEqual(assignedNames, ["Galaxy-A50-Spectre"]);
+  swarm.stop();
+});
+
+test("cancelling a running job transitions it to CANCELLED cleanly", async () => {
+  const swarm = createDemoSwarm(new MemoryStorage());
+  swarm.start();
+
+  const jobPromise = swarm.submit({
+    prompt: "Slow render to cancel mid-flight",
+    mode: JobMode.IMAGE_SINGLE,
+    steps: 30,
+  });
+
+  const activeJobId = Object.keys(swarm.jobs)[0];
+  setTimeout(() => {
+    swarm.cancelJob(activeJobId);
+  }, 150);
+
+  const job = await jobPromise;
+  assert.equal(job.status, JobStatus.CANCELLED);
+  swarm.stop();
+});
+

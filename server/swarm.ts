@@ -388,13 +388,12 @@ export class PhantomSwarm {
     for (const agent of this.agents.values()) {
       agent.stop();
     }
+    this.addLog("warn", "Swarm stopped — all nodes offline");
     if (this.saveTimer) {
       clearTimeout(this.saveTimer);
       this.saveTimer = null;
-      this.persistNow();
     }
-    this.addLog("warn", "Swarm stopped — all nodes offline");
-    this.scheduleSave();
+    this.persistNow();
   }
 
   private monitorTick(): void {
@@ -416,13 +415,17 @@ export class PhantomSwarm {
     requiredCaps: Capability[],
     preferredCaps: Capability[] = [],
     excludeIds: Set<string> = new Set(),
-    minRamMb = 0
+    minRamMb = 0,
+    minCores = 0,
+    minStorageMb = 0
   ): NodeInfo[] {
     const candidates: Array<{ score: number; node: NodeInfo }> = [];
     for (const node of Object.values(this.nodes)) {
       if (excludeIds.has(node.node_id)) continue;
       if (!isNodeAvailable(node)) continue;
       if (node.ram_mb < minRamMb) continue;
+      if (node.cpu_cores < minCores) continue;
+      if (node.storage_free_mb < minStorageMb) continue;
       const hasAllCaps = requiredCaps.every((cap) => node.capabilities.includes(cap));
       if (!hasAllCaps) continue;
 
@@ -565,17 +568,34 @@ export class PhantomSwarm {
         return;
       }
 
+      const modelSpec = this.models.find(
+        (m) => m.id === job.request.model || m.version === job.request.model
+      );
+      const minRamMb = modelSpec?.ram_required_mb ?? 0;
+      const minCores = modelSpec?.min_cores ?? 0;
+      const minStorageMb = modelSpec?.storage_required_mb ?? 0;
+
       let ranked = this.rankNodes(
         job.request.require_capabilities,
         preferredCaps,
-        failedNodeIds
+        failedNodeIds,
+        minRamMb,
+        minCores,
+        minStorageMb
       );
 
       // rankNodes naturally places idle, cool, low-load nodes first because
       // executeChunk increments load/active_chunks before the next chunk schedules.
 
       if (ranked.length === 0) {
-        ranked = this.rankNodes([Capability.SD_TXT2IMG], preferredCaps, failedNodeIds);
+        ranked = this.rankNodes(
+          [Capability.SD_TXT2IMG],
+          preferredCaps,
+          failedNodeIds,
+          minRamMb,
+          minCores,
+          minStorageMb
+        );
       }
 
       if (ranked.length === 0) {
@@ -697,8 +717,23 @@ export class PhantomSwarm {
       return job;
     }
 
-    const available = this.rankNodes(request.require_capabilities);
+    const modelSpec = this.models.find(
+      (m) => m.id === request.model || m.version === request.model
+    );
+    const available = this.rankNodes(
+      request.require_capabilities,
+      [],
+      new Set(),
+      modelSpec?.ram_required_mb ?? 0,
+      modelSpec?.min_cores ?? 0,
+      modelSpec?.storage_required_mb ?? 0
+    );
     if (available.length === 0) {
+      const errorMsg = modelSpec
+        ? `No available nodes meet ${modelSpec.name} requirements (${Math.round(
+            modelSpec.ram_required_mb / 1024
+          )}GB+ RAM, ${modelSpec.min_cores}+ cores)`
+        : "No available nodes matching capabilities";
       job.status = JobStatus.FAILED;
       job.result = {
         job_id: job.job_id,
@@ -709,7 +744,7 @@ export class PhantomSwarm {
         image_mime: "image/svg+xml",
         seed_used: null,
         duration_sec: 0,
-        error: "No available nodes matching capabilities",
+        error: errorMsg,
         partial_results: [],
         metadata: {},
       };
@@ -738,11 +773,17 @@ export class PhantomSwarm {
       this.emitChange();
     };
 
-    await Promise.all(
-      job.chunks.map((chunk, idx) =>
-        this.runChunkWithFailover(job, chunk, baseSeed, idx, recomputeProgress)
-      )
-    );
+    // Bound concurrency to compatible nodes so a single high-RAM phone queues tiles cleanly
+    const concurrency = Math.max(1, Math.min(available.length, job.chunks.length));
+    let nextIdx = 0;
+    const workers = Array.from({ length: concurrency }, async () => {
+      while (nextIdx < job.chunks.length) {
+        const idx = nextIdx++;
+        const chunk = job.chunks[idx];
+        await this.runChunkWithFailover(job, chunk, baseSeed, idx, recomputeProgress);
+      }
+    });
+    await Promise.all(workers);
 
     const totalSec = (Date.now() - startTime) / 1000;
     const completedChunks = job.chunks.filter((c) => c.status === ChunkStatus.COMPLETED);

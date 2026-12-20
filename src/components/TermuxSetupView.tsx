@@ -12,15 +12,23 @@ export function TermuxSetupView() {
 
   const registerCurl = `curl -X POST ${origin}/api/nodes \\
   -H "Content-Type: application/json" \\
+  -H "Authorization: Bearer <NODE_TOKEN>" \\
   -d '{
     "name": "Pixel-4a-Lab",
     "host": "192.168.1.42",
+    "source": "real",
     "soc": "Snapdragon 730G",
     "cpu_cores": 8,
     "ram_mb": 6144,
     "thermal_limit_c": 76,
     "capabilities": ["sd_txt2img", "latent_parallel"]
-  }'`;
+  }'
+
+# Then start live telemetry heartbeats on the phone:
+SWARM_URL="${origin}" \\
+NODE_ID="<node_id_from_response>" \\
+NODE_TOKEN="<NODE_TOKEN>" \\
+bash ~/phantom_node/start_agent.sh`;
 
   useEffect(() => {
     fetch("/api/setup-script")

@@ -82,6 +82,7 @@ export default function App() {
   const [imgPriority, setImgPriority] = useState(7);
   const [imgSeed, setImgSeed] = useState("");
   const [imgCap, setImgCap] = useState<Capability>(Capability.SD_TXT2IMG);
+  const [imgModel, setImgModel] = useState("sd1.5-q4");
   const [submittingImg, setSubmittingImg] = useState(false);
 
   // Video latent composer state
@@ -256,6 +257,7 @@ export default function App() {
           priority: imgPriority,
           cfg_scale: 7.5,
           seed: imgSeed.trim() ? Number(imgSeed) : null,
+          model: imgModel,
           require_capabilities: [imgCap],
         }),
       });
@@ -934,6 +936,23 @@ export default function App() {
                         ))}
                       </select>
                     </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs text-[#929CAB]">Model (enforces RAM, CPU &amp; storage compatibility)</label>
+                    <select
+                      value={imgModel}
+                      onChange={(e) => setImgModel(e.target.value)}
+                      className="mt-1 w-full rounded-md border border-[#315D91]/35 bg-[#030509] px-3 py-2 font-mono text-xs text-[#D9E0E8]"
+                    >
+                      {(state?.models ?? [])
+                        .filter((m) => m.task === "image")
+                        .map((m) => (
+                          <option key={m.id} value={m.id}>
+                            {m.name} — {m.compatible_node_count} compatible node{m.compatible_node_count === 1 ? "" : "s"}
+                          </option>
+                        ))}
+                    </select>
                   </div>
 
                   <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
