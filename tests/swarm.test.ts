@@ -65,6 +65,7 @@ test("device tokens use scrypt hashes, verify once, and reject revoked tokens", 
   assert.equal(swarm.verifyNodeToken("invalid"), false);
   assert.equal(swarm.revokeToken(issued.token.id), true);
   assert.equal(swarm.verifyNodeToken(issued.plaintext), false);
+  assert.equal(swarm.isAuthRequiredForExternalNode(), true);
 });
 
 test("input validators reject unsafe hosts and strip control chars", () => {

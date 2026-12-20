@@ -1,28 +1,269 @@
 @import "tailwindcss";
 
+:root {
+  /* Core */
+  --cd-black: #030509;
+  --cd-midnight: #080f1d;
+  --cd-surface: #101827;
+
+  /* Typography */
+  --cd-ivory: #f4f3ef;
+  --cd-muted: #929cab;
+  --cd-silver: #d9e0e8;
+
+  /* Accents */
+  --cd-platinum: #aab7c8;
+  --cd-gold: #c8a96b;
+  --cd-blue: #315d91;
+  --cd-violet: #6550a0;
+
+  /* Borders */
+  --cd-border: #252f3d;
+
+  /* Fonts */
+  --cd-heading: "Cormorant Garamond", Georgia, serif;
+  --cd-display: "Instrument Serif", Georgia, serif;
+  --cd-body: "Manrope", system-ui, sans-serif;
+  --cd-nav: "Space Grotesk", system-ui, sans-serif;
+  --cd-label: "IBM Plex Mono", ui-monospace, monospace;
+
+  /* Layout */
+  --cd-radius: 14px;
+  --cd-section-space: 120px;
+  --cd-container: 1440px;
+
+  /* Effects */
+  --cd-transition: 400ms ease;
+  --cd-shadow: 0 20px 60px #00000055;
+}
+
 @theme {
   --color-infinite-black: #030509;
   --color-midnight-navy: #080f1d;
+  --color-cd-surface: #101827;
+  --color-eternal-ivory: #f4f3ef;
+  --color-royal-platinum: #aab7c8;
   --color-dynasty-gold: #c8a96b;
   --color-cosmic-blue: #315d91;
+  --color-nebula-violet: #6550a0;
   --color-silver: #d9e0e8;
   --color-muted-silver: #929cab;
+  --color-cd-border: #252f3d;
 
   --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-serif-accent: "Instrument Serif", Georgia, serif;
+  --font-nav: "Space Grotesk", system-ui, sans-serif;
   --font-sans: "Manrope", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
-  background-color: #030509;
-  color: #d9e0e8;
-  font-family: "Manrope", system-ui, sans-serif;
+  background-color: var(--cd-black);
+  color: var(--cd-silver);
+  font-family: var(--cd-body);
+  background-image:
+    radial-gradient(ellipse 80% 50% at 15% -5%, rgba(49, 93, 145, 0.16), transparent 62%),
+    radial-gradient(ellipse 65% 45% at 88% 12%, rgba(101, 80, 160, 0.12), transparent 60%),
+    linear-gradient(180deg, #030509 0%, #060b16 55%, #030509 100%);
+  background-attachment: fixed;
 }
 
 .font-display {
-  font-family: "Cormorant Garamond", Georgia, serif;
+  font-family: var(--cd-heading);
+}
+
+.font-serif-accent {
+  font-family: var(--cd-display);
+}
+
+.font-nav {
+  font-family: var(--cd-nav);
 }
 
 .font-mono {
-  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-family: var(--cd-label);
+}
+
+/* Signature Midnight Glass Surface */
+.cd-glass {
+  background: linear-gradient(160deg, rgba(16, 24, 39, 0.72) 0%, rgba(8, 15, 29, 0.88) 100%);
+  border: 1px solid rgba(170, 183, 200, 0.18);
+  border-radius: var(--cd-radius);
+  box-shadow: var(--cd-shadow);
+  backdrop-filter: blur(14px);
+  transition:
+    border-color var(--cd-transition),
+    transform var(--cd-transition);
+}
+
+.cd-glass-interactive:hover {
+  border-color: rgba(200, 169, 107, 0.45);
+  transform: translateY(-2px);
+}
+
+/* Signature Metallic Gradient Outline Button with Light Sweep */
+.cd-btn-metallic {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(170, 183, 200, 0.42);
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgba(170, 183, 200, 0.09) 0%, rgba(8, 15, 29, 0.65) 100%);
+  color: var(--cd-ivory);
+  transition:
+    border-color var(--cd-transition),
+    color var(--cd-transition),
+    transform 250ms ease;
+}
+
+.cd-btn-metallic::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    rgba(244, 243, 239, 0.16) 50%,
+    transparent 80%
+  );
+  transform: translateX(-115%);
+  transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.cd-btn-metallic:hover {
+  border-color: rgba(200, 169, 107, 0.78);
+}
+
+.cd-btn-metallic:hover::after {
+  transform: translateX(115%);
+}
+
+/* Primary Dynasty Gold Button */
+.cd-btn-gold {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(200, 169, 107, 0.85);
+  border-radius: 10px;
+  background: linear-gradient(135deg, #d7bc83 0%, #c8a96b 65%, #b19052 100%);
+  color: #030509;
+  transition:
+    filter var(--cd-transition),
+    transform 250ms ease;
+}
+
+.cd-btn-gold::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.3) 50%,
+    transparent 80%
+  );
+  transform: translateX(-115%);
+  transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.cd-btn-gold:hover:not(:disabled)::after {
+  transform: translateX(115%);
+}
+
+/* Subtle Celestial Progress Indicator */
+.cd-progress-fill {
+  background: linear-gradient(90deg, #315d91 0%, #6550a0 45%, #c8a96b 100%);
+}
+
+/* Thin Platinum/Gold Navigation Underline */
+.cd-nav-underline {
+  position: relative;
+}
+
+.cd-nav-underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--cd-platinum), transparent);
+  transform: scaleX(0);
+  transition: transform 350ms ease, background 350ms ease;
+}
+
+.cd-nav-underline:hover::after {
+  transform: scaleX(1);
+}
+
+.cd-nav-underline[data-active="true"]::after {
+  background: linear-gradient(90deg, transparent, var(--cd-gold), transparent);
+  transform: scaleX(1);
+}
+
+/* Motion Language */
+@keyframes cd-fade-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cd-orbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.cd-reveal {
+  animation: cd-fade-rise 680ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.cd-reveal-delay-1 {
+  animation-delay: 90ms;
+}
+
+.cd-reveal-delay-2 {
+  animation-delay: 180ms;
+}
+
+.cd-orbit-slow {
+  transform-origin: 50% 50%;
+  animation: cd-orbit 48s linear infinite;
+}
+
+/* Accessibility: strictly honor reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .cd-reveal,
+  .cd-reveal-delay-1,
+  .cd-reveal-delay-2,
+  .cd-orbit-slow {
+    animation: none;
+  }
+
+  .cd-glass,
+  .cd-glass-interactive:hover,
+  .cd-btn-metallic,
+  .cd-btn-metallic::after,
+  .cd-btn-gold,
+  .cd-btn-gold::after,
+  .cd-nav-underline::after {
+    transition: none;
+    transform: none;
+  }
 }

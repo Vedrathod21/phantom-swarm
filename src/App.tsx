@@ -14,6 +14,15 @@ import { VideoSequencePlayer } from "./components/VideoSequencePlayer.tsx";
 import { TermuxSetupView } from "./components/TermuxSetupView.tsx";
 import { ModelsView } from "./components/ModelsView.tsx";
 import { SystemView } from "./components/SystemView.tsx";
+import {
+  CelestialProgressBar,
+  CloudDynastyEmblem,
+  CloudDynastyFooter,
+} from "./components/CloudDynastyBrand.tsx";
+import {
+  EmpireAndLightPillars,
+  IdentityPillar,
+} from "./components/DynastyPillars.tsx";
 
 import heroSwarmImg from "./assets/images/hero_dead_phone_swarm_1797785255030.jpg";
 import libraryImg from "./assets/images/latent_frame_library_1797785255847.jpg";
@@ -71,6 +80,7 @@ export default function App() {
   const [state, setState] = useState<SwarmState | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [wsConnected, setWsConnected] = useState(false);
+  const [realtimeWs, setRealtimeWs] = useState(true);
   const reconnectTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Image composer state
@@ -119,7 +129,7 @@ export default function App() {
     }
   }, []);
 
-  // Server-authoritative WebSocket connection with automatic reconnect
+  // Server-authoritative WebSocket connection (auto-disabled on serverless hosts like Vercel)
   useEffect(() => {
     let active = true;
     let socket: WebSocket | null = null;
@@ -160,7 +170,22 @@ export default function App() {
     };
 
     void fetchState();
-    connect();
+    fetch("/api/health")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((health: { realtime_ws?: boolean } | null) => {
+        if (!active) return;
+        if (health && health.realtime_ws === false) {
+          setRealtimeWs(false);
+          setWsConnected(false);
+          return;
+        }
+        setRealtimeWs(true);
+        connect();
+      })
+      .catch(() => {
+        if (!active) return;
+        connect();
+      });
 
     return () => {
       active = false;
@@ -169,7 +194,7 @@ export default function App() {
     };
   }, [fetchState]);
 
-  // Light fallback poll only when WebSocket is disconnected
+  // Light fallback poll when WebSocket is disconnected or unsupported (e.g., Vercel)
   useEffect(() => {
     if (wsConnected) return;
     const timer = setInterval(() => {
@@ -179,7 +204,11 @@ export default function App() {
   }, [wsConnected, fetchState]);
 
   const handleRunDemo = async () => {
-    const res = await fetch("/api/demo", { method: "POST" });
+    const res = await fetch("/api/demo", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ wait: !realtimeWs }),
+    });
     if (res.ok) {
       const data = await res.json();
       setState(data.state);
@@ -233,7 +262,11 @@ export default function App() {
   };
 
   const handleRetryJob = async (jobId: string) => {
-    const res = await fetch(`/api/jobs/${jobId}/retry`, { method: "POST" });
+    const res = await fetch(`/api/jobs/${jobId}/retry`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ wait: !realtimeWs }),
+    });
     if (res.ok) {
       const data = await res.json();
       setState(data.state);
@@ -259,6 +292,7 @@ export default function App() {
           seed: imgSeed.trim() ? Number(imgSeed) : null,
           model: imgModel,
           require_capabilities: [imgCap],
+          wait: !realtimeWs,
         }),
       });
       if (res.ok) {
@@ -289,6 +323,7 @@ export default function App() {
           steps: vidSteps,
           priority: vidPriority,
           cfg_scale: 7.5,
+          wait: !realtimeWs,
         }),
       });
       if (res.ok) {
@@ -359,11 +394,11 @@ export default function App() {
   ];
 
   const renderNodeTable = (compact = false) => (
-    <section className="rounded-lg border border-[#315D91]/30 bg-[#080F1D]">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#315D91]/20 px-5 py-3.5">
+    <section className="cd-glass overflow-hidden">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#AAB7C8]/20 px-5 py-3.5">
         <div className="flex items-center gap-3">
-          <h2 className="text-sm font-semibold text-[#D9E0E8]">Swarm Nodes</h2>
-          <span className="font-mono text-xs tabular-nums text-[#929CAB]">
+          <h2 className="font-display text-xl font-medium text-[#F4F3EF]">Swarm Nodes</h2>
+          <span className="font-mono text-xs tabular-nums text-[#AAB7C8]">
             {onlineNodes} / {nodes.length} active
           </span>
         </div>
@@ -373,7 +408,7 @@ export default function App() {
               type="button"
               onClick={handleToggleSwarm}
               disabled={!state}
-              className="inline-flex items-center gap-1.5 rounded-md border border-[#315D91]/40 px-3 py-1.5 text-xs text-[#D9E0E8] hover:border-[#C8A96B]/60 whitespace-nowrap shrink-0"
+              className="cd-btn-metallic font-nav inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] uppercase tracking-[0.12em] whitespace-nowrap shrink-0"
             >
               {state?.running ? (
                 <>
@@ -389,7 +424,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => setShowAddNode((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-md border border-[#315D91]/40 px-3 py-1.5 text-xs text-[#D9E0E8] hover:border-[#C8A96B]/60 whitespace-nowrap shrink-0"
+            className="cd-btn-metallic font-nav inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] uppercase tracking-[0.12em] whitespace-nowrap shrink-0"
           >
             {showAddNode ? <X className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
             {showAddNode ? "Close" : "Add Phone"}
@@ -593,28 +628,39 @@ export default function App() {
   );
 
   return (
-    <div className="min-h-screen bg-[#030509] text-[#D9E0E8]">
-      {/* Strict 3-Zone Top Bar */}
-      <header className="sticky top-0 z-20 border-b border-[#315D91]/25 bg-[#030509]/95 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-8 px-5 py-3.5">
+    <div className="min-h-screen text-[#D9E0E8]">
+      <CelestialProgressBar />
+
+      {/* Strict 3-Zone Transparent Midnight Glass Top Bar */}
+      <header className="sticky top-0 z-30 border-b border-[#AAB7C8]/20 bg-[#030509]/80 backdrop-blur-md">
+        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-8 px-5 py-3.5 sm:px-8">
           <button
             type="button"
             onClick={() => setTab("overview")}
-            className="font-display text-2xl font-semibold tracking-wide text-[#D9E0E8] whitespace-nowrap shrink-0"
+            className="flex items-center gap-3 text-left whitespace-nowrap shrink-0"
           >
-            Phantom Swarm
+            <CloudDynastyEmblem className="h-8 w-8" />
+            <span className="flex flex-col leading-none">
+              <span className="font-display text-xl font-semibold tracking-[0.06em] text-[#F4F3EF]">
+                Cloud Dynasty
+              </span>
+              <span className="font-mono mt-0.5 text-[10px] uppercase tracking-[0.22em] text-[#C8A96B]">
+                Phantom Swarm
+              </span>
+            </span>
           </button>
 
-          <nav className="hidden md:flex items-center gap-7 text-sm">
+          <nav className="hidden md:flex items-center gap-8 font-nav text-xs uppercase tracking-[0.16em]">
             {navItems.map((item) => (
               <button
                 key={item.key}
                 type="button"
+                data-active={tab === item.key}
                 onClick={() => setTab(item.key)}
-                className={`border-b py-1 transition-colors whitespace-nowrap shrink-0 ${
+                className={`cd-nav-underline py-1.5 transition-colors whitespace-nowrap shrink-0 ${
                   tab === item.key
-                    ? "border-[#C8A96B] text-[#D9E0E8]"
-                    : "border-transparent text-[#929CAB] hover:text-[#D9E0E8]"
+                    ? "text-[#F4F3EF]"
+                    : "text-[#AAB7C8] hover:text-[#F4F3EF]"
                 }`}
               >
                 {item.label}
@@ -626,21 +672,21 @@ export default function App() {
             type="button"
             onClick={handleRunDemo}
             disabled={!state || state.demo_running}
-            className="inline-flex items-center gap-2 rounded-md border border-[#C8A96B]/70 bg-[#C8A96B] px-4 py-2 text-xs font-semibold text-[#030509] transition-colors hover:bg-[#d5b87d] disabled:opacity-50 whitespace-nowrap shrink-0"
+            className="cd-btn-gold font-nav inline-flex items-center gap-2 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] disabled:opacity-50 whitespace-nowrap shrink-0"
           >
             <Play className="h-3.5 w-3.5" />
             {state?.demo_running ? "Running Demo" : "Run Demo"}
           </button>
         </div>
 
-        <div className="flex items-center gap-5 overflow-x-auto border-t border-[#315D91]/15 px-5 py-2 md:hidden">
+        <div className="flex items-center gap-6 overflow-x-auto border-t border-[#AAB7C8]/15 px-5 py-2.5 font-nav md:hidden">
           {navItems.map((item) => (
             <button
               key={item.key}
               type="button"
               onClick={() => setTab(item.key)}
-              className={`text-xs transition-colors whitespace-nowrap shrink-0 ${
-                tab === item.key ? "font-semibold text-[#C8A96B]" : "text-[#929CAB]"
+              className={`text-[11px] uppercase tracking-[0.14em] transition-colors whitespace-nowrap shrink-0 ${
+                tab === item.key ? "font-semibold text-[#C8A96B]" : "text-[#AAB7C8]"
               }`}
             >
               {item.label}
@@ -649,7 +695,7 @@ export default function App() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl space-y-10 px-5 py-8">
+      <main className="mx-auto max-w-[1440px] space-y-12 px-5 py-10 sm:px-8">
         {error && (
           <div className="rounded-md border border-red-500/40 bg-red-500/10 px-4 py-2.5 text-sm text-red-300">
             {error}
@@ -657,19 +703,26 @@ export default function App() {
         )}
 
         {tab === "overview" && (
-          <>
-            <section className="grid items-stretch gap-8 lg:grid-cols-12">
-              <div className="flex flex-col justify-center space-y-5 lg:col-span-5">
-                <p className="text-xs text-[#C8A96B]">
-                  Cloud Dynasty · Decentralized E-Waste Compute
+          <div className="space-y-16">
+            {/* 01 · THE ENTRANCE */}
+            <section className="cd-reveal grid items-stretch gap-10 lg:grid-cols-12">
+              <div className="flex flex-col justify-center space-y-6 lg:col-span-5">
+                <p className="font-mono text-[11px] uppercase tracking-[0.28em] text-[#C8A96B]">
+                  01 · The Entrance — The Dynasty Begins
                 </p>
-                <h1 className="font-display text-4xl font-semibold leading-[1.1] text-[#D9E0E8] [text-wrap:balance] sm:text-5xl">
-                  Turn discarded Android phones into a self-healing AI swarm
-                </h1>
+                <div className="space-y-2">
+                  <h1 className="font-display text-4xl font-medium leading-[1.06] text-[#F4F3EF] [text-wrap:balance] sm:text-5xl lg:text-6xl">
+                    Compute forged from forgotten silicon
+                  </h1>
+                  <p className="font-serif-accent text-2xl italic text-[#AAB7C8] sm:text-3xl">
+                    Beyond Boundaries, Beyond Time.
+                  </p>
+                </div>
                 <p className="max-w-lg text-sm leading-relaxed text-[#929CAB]">
-                  Coordinate heterogeneous phones over Termux with live WebSocket sync,
-                  health-scored scheduling, thermal failover, model compatibility checks,
-                  4-tile image splitting, and latent-parallel video sequences.
+                  Coordinate discarded Android phones over Termux with live WebSocket
+                  sync, pluggable scheduling policies, thermal failover, model
+                  compatibility checks, 4-tile image splitting, and latent-parallel video
+                  sequences.
                 </p>
                 <div className="flex flex-wrap items-center gap-3 pt-1">
                   <button
@@ -678,21 +731,21 @@ export default function App() {
                       setTab("compute");
                       setComputeMode("images");
                     }}
-                    className="rounded-md border border-[#C8A96B]/70 bg-[#C8A96B] px-5 py-2.5 text-xs font-semibold text-[#030509] hover:bg-[#d5b87d] whitespace-nowrap"
+                    className="cd-btn-gold font-nav px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] whitespace-nowrap"
                   >
                     Open Compute
                   </button>
                   <button
                     type="button"
                     onClick={() => setTab("models")}
-                    className="rounded-md border border-[#315D91]/50 px-5 py-2.5 text-xs font-medium text-[#D9E0E8] hover:border-[#C8A96B]/60 whitespace-nowrap"
+                    className="cd-btn-metallic font-nav px-6 py-2.5 text-xs font-medium uppercase tracking-[0.14em] whitespace-nowrap"
                   >
-                    View Models
+                    Explore Models
                   </button>
                 </div>
               </div>
 
-              <div className="overflow-hidden rounded-lg border border-[#315D91]/30 bg-[#080F1D] lg:col-span-7">
+              <div className="cd-reveal cd-reveal-delay-1 cd-glass overflow-hidden lg:col-span-7">
                 <img
                   src={heroSwarmImg}
                   alt="Four discarded smartphone motherboards arranged symmetrically on matte black aluminum"
@@ -702,31 +755,40 @@ export default function App() {
               </div>
             </section>
 
-            <section className="grid grid-cols-2 divide-y divide-[#315D91]/20 border-y border-[#315D91]/25 sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+            {/* Live Telemetry Strip */}
+            <section className="cd-reveal cd-reveal-delay-2 grid grid-cols-2 divide-y divide-[#AAB7C8]/20 border-y border-[#AAB7C8]/25 sm:grid-cols-4 sm:divide-x sm:divide-y-0">
               <div className="py-5 sm:pr-6">
-                <p className="text-xs text-[#929CAB]">Active phones</p>
-                <p className="mt-1 font-mono text-2xl tabular-nums text-[#C8A96B]">
+                <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#AAB7C8]">
+                  Active phones
+                </p>
+                <p className="mt-1.5 font-mono text-2xl tabular-nums text-[#C8A96B]">
                   {onlineNodes}{" "}
                   <span className="text-sm text-[#929CAB]">/ {nodes.length}</span>
                 </p>
               </div>
               <div className="py-5 sm:px-6">
-                <p className="text-xs text-[#929CAB]">Mean health score</p>
-                <p className="mt-1 font-mono text-2xl tabular-nums text-[#D9E0E8]">
+                <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#AAB7C8]">
+                  Mean health score
+                </p>
+                <p className="mt-1.5 font-mono text-2xl tabular-nums text-[#F4F3EF]">
                   {state?.analytics.avg_health_score ?? 0}
                   <span className="text-sm text-[#929CAB]"> / 100</span>
                 </p>
               </div>
               <div className="py-5 sm:px-6">
-                <p className="text-xs text-[#929CAB]">Automatic failovers</p>
-                <p className="mt-1 font-mono text-2xl tabular-nums text-[#D9E0E8]">
+                <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#AAB7C8]">
+                  Automatic failovers
+                </p>
+                <p className="mt-1.5 font-mono text-2xl tabular-nums text-[#F4F3EF]">
                   {state?.total_failovers ?? 0}
                 </p>
               </div>
               <div className="flex items-center justify-between py-5 sm:pl-6">
                 <div>
-                  <p className="text-xs text-[#929CAB]">Sync channel</p>
-                  <p className="mt-1 font-mono text-lg text-[#D9E0E8]">
+                  <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#AAB7C8]">
+                    Sync channel
+                  </p>
+                  <p className="mt-1.5 font-mono text-lg text-[#F4F3EF]">
                     {wsConnected ? "Live WS" : "HTTP"}
                   </p>
                 </div>
@@ -734,7 +796,7 @@ export default function App() {
                   type="button"
                   onClick={handleToggleSwarm}
                   disabled={!state}
-                  className="rounded-md border border-[#315D91]/40 px-3 py-1.5 text-xs text-[#D9E0E8] hover:border-[#C8A96B]/60 whitespace-nowrap"
+                  className="cd-btn-metallic font-nav px-3.5 py-1.5 text-[11px] uppercase tracking-[0.14em] whitespace-nowrap"
                 >
                   {state?.running ? "Stop" : "Start"}
                 </button>
@@ -743,20 +805,30 @@ export default function App() {
 
             {renderNodeTable(true)}
 
-            <section className="space-y-4">
-              <div>
-                <h2 className="font-display text-2xl font-semibold text-[#D9E0E8]">
-                  Reference Scenes
-                </h2>
+            {/* 02 · THE IDENTITY */}
+            <IdentityPillar />
+
+            {/* 04 · THE CREATION — Reference Scenes */}
+            <section className="space-y-6">
+              <div className="flex flex-wrap items-end justify-between gap-4">
+                <div className="space-y-2">
+                  <p className="font-mono text-[11px] uppercase tracking-[0.28em] text-[#C8A96B]">
+                    04 · The Creation — Ideas Into Reality
+                  </p>
+                  <h2 className="font-display text-3xl font-medium text-[#F4F3EF] sm:text-4xl">
+                    Reference Scenes
+                  </h2>
+                </div>
                 <p className="text-xs text-[#929CAB]">
-                  Load any preset into the distributed tile renderer or video latent lab.
+                  Load any preset directly into the distributed tile renderer or video
+                  latent lab.
                 </p>
               </div>
               <div className="grid gap-6 md:grid-cols-3">
                 {REFERENCE_SCENES.map((scene) => (
                   <article
                     key={scene.title}
-                    className="flex flex-col overflow-hidden rounded-lg border border-[#315D91]/30 bg-[#080F1D]"
+                    className="cd-glass cd-glass-interactive flex flex-col overflow-hidden"
                   >
                     <div className="aspect-video w-full overflow-hidden bg-[#030509]">
                       <img
@@ -766,16 +838,16 @@ export default function App() {
                         className="h-full w-full object-cover"
                       />
                     </div>
-                    <div className="flex flex-1 flex-col justify-between gap-4 p-4">
+                    <div className="flex flex-1 flex-col justify-between gap-4 p-5">
                       <div className="space-y-1.5">
-                        <h3 className="text-sm font-semibold text-[#D9E0E8]">
+                        <h3 className="font-display text-xl font-medium text-[#F4F3EF]">
                           {scene.title}
                         </h3>
                         <p className="text-xs leading-relaxed text-[#929CAB]">
                           {scene.prompt}
                         </p>
                       </div>
-                      <div className="flex items-center gap-3 border-t border-[#315D91]/20 pt-3 text-xs">
+                      <div className="flex items-center gap-3 border-t border-[#AAB7C8]/20 pt-3 font-nav text-xs uppercase tracking-[0.12em]">
                         <button
                           type="button"
                           onClick={() => {
@@ -797,7 +869,7 @@ export default function App() {
                             setTab("compute");
                             setComputeMode("video");
                           }}
-                          className="text-[#D9E0E8] hover:underline whitespace-nowrap"
+                          className="text-[#F4F3EF] hover:underline whitespace-nowrap"
                         >
                           Split video
                         </button>
@@ -807,7 +879,19 @@ export default function App() {
                 ))}
               </div>
             </section>
-          </>
+
+            {/* 03 · THE EMPIRE, 05 · THE LIGHT REALM, 06 · THE LEGACY */}
+            <EmpireAndLightPillars
+              state={state}
+              onlineNodes={onlineNodes}
+              totalNodes={nodes.length}
+              onNavigate={(nextTab, nextComputeMode) => {
+                setTab(nextTab);
+                if (nextComputeMode) setComputeMode(nextComputeMode);
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }}
+            />
+          </div>
         )}
 
         {tab === "compute" && (
@@ -1183,6 +1267,8 @@ export default function App() {
 
         {tab === "setup" && <TermuxSetupView />}
       </main>
+
+      <CloudDynastyFooter onNavigate={(nextTab) => setTab(nextTab)} />
     </div>
   );
 }

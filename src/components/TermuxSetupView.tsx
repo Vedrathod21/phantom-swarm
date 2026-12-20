@@ -64,7 +64,10 @@ bash ~/phantom_node/start_agent.sh`;
   return (
     <div className="space-y-8">
       <div className="max-w-2xl space-y-2">
-        <h2 className="font-display text-3xl font-semibold text-[#D9E0E8]">
+        <p className="font-mono text-[11px] uppercase tracking-[0.26em] text-[#C8A96B]">
+          Cloud Dynasty · Edge Node Onboarding
+        </p>
+        <h2 className="font-display text-4xl font-medium text-[#F4F3EF]">
           Connect Discarded Android Phones
         </h2>
         <p className="text-sm leading-relaxed text-[#929CAB]">

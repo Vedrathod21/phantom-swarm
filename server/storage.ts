@@ -130,3 +130,15 @@ export class MemoryStorage implements StorageAdapter {
     return ts;
   }
 }
+
+export function createDefaultStorage(customDataDir?: string): StorageAdapter {
+  const explicit = customDataDir?.trim();
+  const isVercel = Boolean(process.env.VERCEL);
+  const targetDir = explicit || (isVercel ? "/tmp/phantom-swarm" : undefined);
+
+  try {
+    return new JsonFileStorage(targetDir);
+  } catch {
+    return new MemoryStorage();
+  }
+}

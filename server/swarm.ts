@@ -40,7 +40,7 @@ import {
   verifyEnvNodeSecret,
   verifySecret,
 } from "./security.ts";
-import { JsonFileStorage, StorageAdapter } from "./storage.ts";
+import { StorageAdapter, createDefaultStorage } from "./storage.ts";
 import {
   SchedulerPolicyId,
   getSchedulerStrategy,
@@ -86,7 +86,7 @@ export class PhantomSwarm {
   private storage: StorageAdapter;
 
   constructor(storage?: StorageAdapter) {
-    this.storage = storage ?? new JsonFileStorage(process.env.SWARM_DATA_DIR);
+    this.storage = storage ?? createDefaultStorage(process.env.SWARM_DATA_DIR);
     this.restoreFromStorage();
   }
 
@@ -256,7 +256,7 @@ export class PhantomSwarm {
   }
 
   public isAuthRequiredForExternalNode(): boolean {
-    return Boolean(process.env.SWARM_NODE_SECRET?.trim()) || this.hasActiveTokens();
+    return Boolean(process.env.SWARM_NODE_SECRET?.trim()) || this.tokens.length > 0;
   }
 
   public verifyNodeToken(candidate: string | null): boolean {

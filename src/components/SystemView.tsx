@@ -71,13 +71,16 @@ export function SystemView({ state, onStateUpdate }: SystemViewProps) {
 
   return (
     <div className="space-y-10">
-      <div className="max-w-2xl space-y-1.5">
-        <h2 className="font-display text-3xl font-semibold text-[#D9E0E8]">
+      <div className="max-w-2xl space-y-2">
+        <p className="font-mono text-[11px] uppercase tracking-[0.26em] text-[#C8A96B]">
+          Cloud Dynasty · Sovereignty &amp; Control
+        </p>
+        <h2 className="font-display text-4xl font-medium text-[#F4F3EF]">
           Analytics, Security &amp; Persistence
         </h2>
         <p className="text-sm text-[#929CAB]">
-          Live metrics computed from actual swarm jobs, device token access control for
-          external Termux nodes, and durable audit history.
+          Live metrics computed from actual swarm jobs, runtime scheduler policy
+          selection, device token access control, and durable audit history.
         </p>
       </div>
 

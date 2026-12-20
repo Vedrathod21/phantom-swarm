@@ -65,8 +65,11 @@ export function ModelsView({ state, onStateUpdate }: ModelsViewProps) {
   return (
     <div className="space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="max-w-2xl space-y-1.5">
-          <h2 className="font-display text-3xl font-semibold text-[#D9E0E8]">
+        <div className="max-w-2xl space-y-2">
+          <p className="font-mono text-[11px] uppercase tracking-[0.26em] text-[#C8A96B]">
+            Cloud Dynasty · Compute Registry
+          </p>
+          <h2 className="font-display text-4xl font-medium text-[#F4F3EF]">
             Model Registry &amp; Engine Backends
           </h2>
           <p className="text-sm text-[#929CAB]">
@@ -78,7 +81,7 @@ export function ModelsView({ state, onStateUpdate }: ModelsViewProps) {
         <button
           type="button"
           onClick={() => setShowForm((v) => !v)}
-          className="inline-flex items-center gap-1.5 rounded-md border border-[#C8A96B]/60 bg-[#C8A96B]/15 px-4 py-2 text-xs font-medium text-[#C8A96B] hover:bg-[#C8A96B]/25 whitespace-nowrap"
+          className="cd-btn-metallic font-nav inline-flex items-center gap-1.5 px-4 py-2 text-[11px] font-medium uppercase tracking-[0.14em] whitespace-nowrap"
         >
           {showForm ? <X className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
           {showForm ? "Close" : "Register Model"}
