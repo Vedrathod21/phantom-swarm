@@ -20,6 +20,11 @@ import {
 } from "../server/security.ts";
 import { JsonFileStorage, MemoryStorage } from "../server/storage.ts";
 import { PhantomSwarm, createDemoSwarm } from "../server/swarm.ts";
+import {
+  dispatchChunkToRealNode,
+  validateWorkerEndpoint,
+} from "../server/realDispatch.ts";
+import { normalizeJobRequest } from "../server/models.ts";
 
 test("health scoring rewards cool low-load charging nodes and zeroes offline nodes", () => {
   const swarm = createDemoSwarm(new MemoryStorage());
@@ -207,4 +212,135 @@ test("cancelling a running job transitions it to CANCELLED cleanly", async () =>
   assert.equal(job.status, JobStatus.CANCELLED);
   swarm.stop();
 });
+
+test("scheduler policies switch ranking order cleanly and reject invalid policies", () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "phantom-sched-test-"));
+  try {
+    const storeA = new JsonFileStorage(tmpDir);
+    const swarm = new PhantomSwarm(storeA);
+    const coolNode = swarm.registerNode({
+      name: "Cool-Phone",
+      cpu_cores: 4,
+      ram_mb: 3072,
+      thermal_limit_c: 80,
+      capabilities: [Capability.SD_TXT2IMG],
+    });
+    const fastNode = swarm.registerNode({
+      name: "Fast-Warm-Phone",
+      cpu_cores: 10,
+      ram_mb: 8192,
+      thermal_limit_c: 75,
+      capabilities: [Capability.SD_TXT2IMG],
+    });
+
+    swarm.ingestHeartbeat(coolNode.node_id, {
+      current_temp_c: 30,
+      ram_free_mb: 2400,
+      network_latency_ms: 90,
+    });
+    swarm.ingestHeartbeat(fastNode.node_id, {
+      current_temp_c: 64,
+      ram_free_mb: 6800,
+      network_latency_ms: 12,
+    });
+
+    assert.equal(swarm.setScheduler("nonexistent-policy"), null);
+    assert.equal(swarm.activeScheduler, "balanced");
+
+    assert.equal(swarm.setScheduler("coolest-first"), "coolest-first");
+    const coolRanked = swarm.rankNodes([Capability.SD_TXT2IMG]);
+    assert.equal(coolRanked[0]?.name, "Cool-Phone");
+
+    assert.equal(swarm.setScheduler("fastest-first"), "fastest-first");
+    const fastRanked = swarm.rankNodes([Capability.SD_TXT2IMG]);
+    assert.equal(fastRanked[0]?.name, "Fast-Warm-Phone");
+
+    swarm.persistNow();
+    const reloaded = new PhantomSwarm(new JsonFileStorage(tmpDir));
+    assert.equal(reloaded.activeScheduler, "fastest-first");
+    assert.equal(reloaded.getSnapshot().schedulers.length, 3);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test("realDispatch validates worker endpoints and blocks SSRF targets", () => {
+  assert.deepEqual(validateWorkerEndpoint("192.168.1.42", 8080), {
+    ok: true,
+    url: "http://192.168.1.42:8080/execute",
+  });
+  assert.deepEqual(validateWorkerEndpoint("pixel.local", 8080), {
+    ok: true,
+    url: "http://pixel.local:8080/execute",
+  });
+
+  const blockedCases: Array<[string, number]> = [
+    ["169.254.169.254", 80],
+    ["169.254.170.2", 8080],
+    ["metadata.google.internal", 80],
+    ["0.0.0.0", 8080],
+    ["http://192.168.1.42", 8080],
+    ["192.168.1.42/admin", 8080],
+    ["192.168.1.42?foo=bar", 8080],
+    ["192.168.1.42#frag", 8080],
+    ["192.168.1.42", 0],
+    ["192.168.1.42", 70000],
+    ["192.168.1.42", 80.5],
+  ];
+
+  for (const [host, port] of blockedCases) {
+    assert.equal(
+      validateWorkerEndpoint(host, port).ok,
+      false,
+      `expected ${host}:${port} to be rejected`
+    );
+  }
+});
+
+test("dispatchChunkToRealNode returns structured failure for blocked or unreachable workers", async () => {
+  const swarm = new PhantomSwarm(new MemoryStorage());
+  const blockedNode = swarm.registerNode({
+    name: "Metadata-Probe",
+    host: "169.254.169.254",
+    port: 80,
+    source: "real",
+  });
+  const req = normalizeJobRequest({ prompt: "Test prompt", mode: JobMode.IMAGE_SINGLE });
+  const chunk = {
+    chunk_id: "c1",
+    index: 0,
+    label: "Full Frame",
+    kind: "single" as const,
+    node_id: blockedNode.node_id,
+    node_name: blockedNode.name,
+    reassigned_from: [],
+    status: ChunkStatus.PENDING,
+    attempts: 0,
+    progress: 0,
+    seed_used: null,
+    duration_sec: 0,
+    image_base64: null,
+    image_mime: "image/png",
+    error: null,
+  };
+
+  const blockedRes = await dispatchChunkToRealNode(blockedNode, chunk, req, 42, {
+    timeoutMs: 500,
+  });
+  assert.equal(blockedRes.ok, false);
+  assert.match(blockedRes.error ?? "", /Blocked/i);
+
+  const unreachableNode = swarm.registerNode({
+    name: "Offline-Termux",
+    host: "127.0.0.1",
+    port: 1,
+    source: "real",
+  });
+  const unreachableRes = await dispatchChunkToRealNode(unreachableNode, chunk, req, 42, {
+    timeoutMs: 600,
+  });
+  assert.equal(unreachableRes.ok, false);
+  assert.ok(Boolean(unreachableRes.error));
+});
+
 

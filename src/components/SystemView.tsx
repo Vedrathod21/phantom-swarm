@@ -11,8 +11,27 @@ export function SystemView({ state, onStateUpdate }: SystemViewProps) {
   const [tokenLabel, setTokenLabel] = useState("");
   const [issuedPlaintext, setIssuedPlaintext] = useState<string | null>(null);
   const [copiedToken, setCopiedToken] = useState(false);
+  const [switchingPolicy, setSwitchingPolicy] = useState<string | null>(null);
 
   const { analytics } = state;
+
+  const handleSelectScheduler = async (policy: SwarmState["active_scheduler"]) => {
+    if (policy === state.active_scheduler || switchingPolicy) return;
+    setSwitchingPolicy(policy);
+    try {
+      const res = await fetch("/api/scheduler", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ policy }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        onStateUpdate(data.state);
+      }
+    } finally {
+      setSwitchingPolicy(null);
+    }
+  };
 
   const handleIssueToken = async (e: FormEvent) => {
     e.preventDefault();
@@ -160,6 +179,60 @@ export function SystemView({ state, onStateUpdate }: SystemViewProps) {
           </div>
         </section>
       </div>
+
+      {/* Scheduler Policy */}
+      <section className="rounded-lg border border-[#315D91]/30 bg-[#080F1D] p-5 space-y-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <div>
+            <h3 className="text-sm font-semibold text-[#D9E0E8]">
+              Orchestrator Scheduler Policy
+            </h3>
+            <p className="mt-0.5 text-xs text-[#929CAB]">
+              Swap node ranking strategy at runtime without restarting the swarm. Active
+              policy applies to every newly dispatched chunk and failover retry.
+            </p>
+          </div>
+          <span className="font-mono text-xs text-[#C8A96B]">
+            active: {state.active_scheduler}
+          </span>
+        </div>
+
+        <div className="grid gap-3 md:grid-cols-3">
+          {state.schedulers.map((sched) => {
+            const isActive = state.active_scheduler === sched.id;
+            const isBusy = switchingPolicy === sched.id;
+            return (
+              <button
+                key={sched.id}
+                type="button"
+                disabled={isBusy}
+                onClick={() => handleSelectScheduler(sched.id)}
+                className={`rounded-md border p-4 text-left transition-colors ${
+                  isActive
+                    ? "border-[#C8A96B]/80 bg-[#C8A96B]/10"
+                    : "border-[#315D91]/30 bg-[#030509] hover:border-[#C8A96B]/45"
+                } ${isBusy ? "opacity-70" : ""}`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-sm font-semibold text-[#D9E0E8]">
+                    {sched.label}
+                  </span>
+                  <span
+                    className={`font-mono text-[11px] ${
+                      isActive ? "text-[#C8A96B]" : "text-[#929CAB]"
+                    }`}
+                  >
+                    {isBusy ? "Applying…" : isActive ? "Selected" : sched.id}
+                  </span>
+                </div>
+                <p className="mt-2 text-xs leading-relaxed text-[#929CAB]">
+                  {sched.description}
+                </p>
+              </button>
+            );
+          })}
+        </div>
+      </section>
 
       {/* Security Tokens */}
       <section className="rounded-lg border border-[#315D91]/30 bg-[#080F1D] p-5 space-y-4">

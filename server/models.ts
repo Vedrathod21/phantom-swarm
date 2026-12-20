@@ -296,6 +296,12 @@ export interface SwarmState {
   tokens: PublicDeviceToken[];
   audit_logs: AuditEntry[];
   analytics: AnalyticsSummary;
+  active_scheduler: "balanced" | "coolest-first" | "fastest-first";
+  schedulers: Array<{
+    id: "balanced" | "coolest-first" | "fastest-first";
+    label: string;
+    description: string;
+  }>;
   total_jobs: number;
   completed_jobs: number;
   failed_jobs: number;

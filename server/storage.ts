@@ -24,6 +24,7 @@ export interface PersistedSnapshot {
   tokens: DeviceTokenRecord[];
   audit_logs: AuditEntry[];
   logs: LogEntry[];
+  active_scheduler?: "balanced" | "coolest-first" | "fastest-first";
   counters: {
     total_jobs: number;
     completed_jobs: number;

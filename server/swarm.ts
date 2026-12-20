@@ -41,6 +41,12 @@ import {
   verifySecret,
 } from "./security.ts";
 import { JsonFileStorage, StorageAdapter } from "./storage.ts";
+import {
+  SchedulerPolicyId,
+  getSchedulerStrategy,
+  isValidSchedulerPolicy,
+  listSchedulerDescriptors,
+} from "./schedulerPlugins.ts";
 
 export const DEMO_PROMPTS = [
   "A cinematic wide shot of an ancient library floating in deep space, golden light, volumetric clouds, 8k",
@@ -68,6 +74,7 @@ export class PhantomSwarm {
   public completedJobs = 0;
   public failedJobs = 0;
   public totalFailovers = 0;
+  public activeScheduler: SchedulerPolicyId = "balanced";
 
   private agents = new Map<string, NodeAgent>();
   private cancelledJobs = new Set<string>();
@@ -118,6 +125,7 @@ export class PhantomSwarm {
         tokens: this.tokens,
         audit_logs: this.auditLogs,
         logs: this.logs,
+        active_scheduler: this.activeScheduler,
         counters: {
           total_jobs: this.totalJobs,
           completed_jobs: this.completedJobs,
@@ -149,6 +157,9 @@ export class PhantomSwarm {
     }
     if (Array.isArray(saved.logs)) {
       this.logs = saved.logs;
+    }
+    if (isValidSchedulerPolicy(saved.active_scheduler)) {
+      this.activeScheduler = saved.active_scheduler;
     }
     if (saved.counters) {
       this.totalJobs = saved.counters.total_jobs ?? 0;
@@ -411,6 +422,19 @@ export class PhantomSwarm {
     }
   }
 
+  public setScheduler(policy: string, actor = "operator"): SchedulerPolicyId | null {
+    if (!isValidSchedulerPolicy(policy)) {
+      return null;
+    }
+    this.activeScheduler = policy;
+    const strategy = getSchedulerStrategy(policy);
+    this.addLog("info", `Scheduler policy changed to ${strategy.label} (${strategy.id})`);
+    this.addAudit(actor, "scheduler:change", strategy.id, "ok", strategy.label);
+    this.scheduleSave();
+    this.emitChange();
+    return strategy.id;
+  }
+
   public rankNodes(
     requiredCaps: Capability[],
     preferredCaps: Capability[] = [],
@@ -419,6 +443,7 @@ export class PhantomSwarm {
     minCores = 0,
     minStorageMb = 0
   ): NodeInfo[] {
+    const strategy = getSchedulerStrategy(this.activeScheduler);
     const candidates: Array<{ score: number; node: NodeInfo }> = [];
     for (const node of Object.values(this.nodes)) {
       if (excludeIds.has(node.node_id)) continue;
@@ -429,12 +454,7 @@ export class PhantomSwarm {
       const hasAllCaps = requiredCaps.every((cap) => node.capabilities.includes(cap));
       if (!hasAllCaps) continue;
 
-      const healthFactor = computeNodeHealthScore(node) / 100;
-      const preferredBonus = preferredCaps.some((c) => node.capabilities.includes(c))
-        ? 0.18
-        : 0;
-      const queuePenalty = node.active_chunks * 0.16;
-      const score = healthFactor + preferredBonus - queuePenalty;
+      const score = strategy.score(node, { preferredCaps });
       candidates.push({ score, node });
     }
 
@@ -974,6 +994,8 @@ export class PhantomSwarm {
       tokens: this.tokens.map(toPublicToken),
       audit_logs: [...this.auditLogs],
       analytics: this.getAnalytics(),
+      active_scheduler: this.activeScheduler,
+      schedulers: listSchedulerDescriptors(),
       total_jobs: this.totalJobs,
       completed_jobs: this.completedJobs,
       failed_jobs: this.failedJobs,

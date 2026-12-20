@@ -12,6 +12,7 @@ import {
   isValidNodeHost,
   sanitizeShortText,
 } from "./security.ts";
+import { isValidSchedulerPolicy } from "./schedulerPlugins.ts";
 
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = "0.0.0.0";
@@ -90,6 +91,20 @@ async function bootstrap() {
 
   app.get("/api/backends", (_req, res) => {
     res.json({ backends: swarm.getSnapshot().backends });
+  });
+
+  app.get("/api/schedulers", (_req, res) => {
+    const snap = swarm.getSnapshot();
+    res.json({ active: snap.active_scheduler, schedulers: snap.schedulers });
+  });
+
+  app.post("/api/scheduler", (req, res) => {
+    const policy = req.body?.policy;
+    if (!isValidSchedulerPolicy(policy)) {
+      return res.status(400).json({ error: "Invalid scheduler policy" });
+    }
+    const active = swarm.setScheduler(policy, "operator");
+    res.json({ active_scheduler: active, state: swarm.getSnapshot() });
   });
 
   app.get("/api/models", (_req, res) => {

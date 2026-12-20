@@ -13,6 +13,7 @@ import {
   computeNodeHealthScore,
   isNodeAvailable,
 } from "./models.ts";
+import { dispatchChunkToRealNode } from "./realDispatch.ts";
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -242,6 +243,35 @@ export class NodeAgent {
         : baseSeed;
 
     try {
+      if (this.info.source === "real" && this.info.metadata?.remote_dispatch === "true") {
+        onProgress?.(0.15);
+        const dispatched = await dispatchChunkToRealNode(
+          this.info,
+          chunk,
+          request,
+          seedUsed,
+          { bearerToken: process.env.SWARM_NODE_SECRET?.trim() || undefined }
+        );
+        if (isCancelled()) {
+          return {
+            ok: false,
+            cancelled: true,
+            seedUsed: dispatched.seedUsed,
+            durationSec: dispatched.durationSec,
+            imageBase64: null,
+            imageMime: dispatched.imageMime,
+            error: "Job cancelled by operator",
+          };
+        }
+        if (dispatched.ok) {
+          this.info.jobs_completed += 1;
+          onProgress?.(1.0);
+        } else {
+          this.info.jobs_failed += 1;
+        }
+        return dispatched;
+      }
+
       const baseMs =
         chunk.kind === "single" ? 2000 : chunk.kind === "tile" ? 1600 : 1800;
       const speedFactor = 6.0 / Math.max(2, this.info.cpu_cores);
