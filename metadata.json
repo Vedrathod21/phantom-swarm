@@ -1,0 +1,5 @@
+{
+  "name": "Phantom Swarm",
+  "description": "Cloud Dynasty e-waste AI compute swarm orchestrator and controller migrated from Python to Node.js.",
+  "requestFramePermissions": []
+}

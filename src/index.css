@@ -1,0 +1,28 @@
+@import "tailwindcss";
+
+@theme {
+  --color-infinite-black: #030509;
+  --color-midnight-navy: #080f1d;
+  --color-dynasty-gold: #c8a96b;
+  --color-cosmic-blue: #315d91;
+  --color-silver: #d9e0e8;
+  --color-muted-silver: #929cab;
+
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Manrope", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+body {
+  background-color: #030509;
+  color: #d9e0e8;
+  font-family: "Manrope", system-ui, sans-serif;
+}
+
+.font-display {
+  font-family: "Cormorant Garamond", Georgia, serif;
+}
+
+.font-mono {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+}
