@@ -5,7 +5,7 @@
  * timeout enforcement, and safe MIME validation.
  */
 
-import { NodeInfo, NormalizedJobRequest, WorkChunk } from "./models.ts";
+import type { NodeInfo, NormalizedJobRequest, WorkChunk } from "./models.js";
 
 export interface RealDispatchResult {
   ok: boolean;

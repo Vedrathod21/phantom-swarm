@@ -10,21 +10,21 @@ import {
   JobStatus,
   NodeStatus,
   computeNodeHealthScore,
-} from "../server/models.ts";
-import { DEFAULT_MODELS, evaluateModelCompatibility } from "../server/engines.ts";
+} from "../server/models.js";
+import { DEFAULT_MODELS, evaluateModelCompatibility } from "../server/engines.js";
 import {
   generateDeviceToken,
   isValidNodeHost,
   sanitizeShortText,
   verifySecret,
-} from "../server/security.ts";
-import { JsonFileStorage, MemoryStorage } from "../server/storage.ts";
-import { PhantomSwarm, createDemoSwarm } from "../server/swarm.ts";
+} from "../server/security.js";
+import { JsonFileStorage, MemoryStorage } from "../server/storage.js";
+import { PhantomSwarm, createDemoSwarm } from "../server/swarm.js";
 import {
   dispatchChunkToRealNode,
   validateWorkerEndpoint,
-} from "../server/realDispatch.ts";
-import { normalizeJobRequest } from "../server/models.ts";
+} from "../server/realDispatch.js";
+import { normalizeJobRequest } from "../server/models.js";
 
 test("health scoring rewards cool low-load charging nodes and zeroes offline nodes", () => {
   const swarm = createDemoSwarm(new MemoryStorage());

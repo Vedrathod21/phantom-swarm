@@ -6,14 +6,14 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import {
+import type {
   AuditEntry,
   DeviceTokenRecord,
   Job,
   LogEntry,
   ModelRecord,
   NodeInfo,
-} from "./models.ts";
+} from "./models.js";
 
 export interface PersistedSnapshot {
   schema_version: number;

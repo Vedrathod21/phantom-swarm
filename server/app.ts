@@ -1,16 +1,18 @@
 import express from "express";
 import path from "node:path";
 import fs from "node:fs";
-import { Capability, ModelRecord } from "./models.ts";
-import { createDemoSwarm, PhantomSwarm } from "./swarm.ts";
+import { Capability } from "./models.js";
+import type { ModelRecord } from "./models.js";
+import { createDemoSwarm } from "./swarm.js";
+import type { PhantomSwarm } from "./swarm.js";
 import {
   createRateLimiter,
   extractBearerOrNodeToken,
   isValidNodeHost,
   sanitizeShortText,
-} from "./security.ts";
-import { isValidSchedulerPolicy } from "./schedulerPlugins.ts";
-import { StorageAdapter } from "./storage.ts";
+} from "./security.js";
+import { isValidSchedulerPolicy } from "./schedulerPlugins.js";
+import type { StorageAdapter } from "./storage.js";
 
 export interface ApiAppOptions {
   startedAt?: number;
@@ -315,22 +317,24 @@ export function createApiApp(options: ApiAppOptions = {}): {
     res.json({ job, state: swarm.getSnapshot() });
   });
 
-  app.post("/api/jobs/:id/retry", (req, res) => {
+  app.post("/api/jobs/:id/retry", (req, res, next) => {
     const retryPromise = swarm.retryJob(req.params.id);
     if (!retryPromise) {
       return res.status(404).json({ error: "Job not found" });
     }
     if (req.body?.wait === true) {
-      retryPromise.then((job) => res.json({ job, state: swarm.getSnapshot() }));
+      retryPromise
+        .then((job) => res.json({ job, state: swarm.getSnapshot() }))
+        .catch(next);
       return;
     }
     setImmediate(() => {
       res.status(202).json({ accepted: true, state: swarm.getSnapshot() });
     });
-    void retryPromise;
+    void retryPromise.catch((err) => console.error("[Phantom Swarm] retry failed:", err));
   });
 
-  app.post("/api/jobs", (req, res) => {
+  app.post("/api/jobs", (req, res, next) => {
     const body = req.body ?? {};
     const prompt = String(body.prompt || "").trim();
     if (!prompt) {
@@ -339,30 +343,51 @@ export function createApiApp(options: ApiAppOptions = {}): {
 
     const jobPromise = swarm.submit(body);
     if (body.wait === true) {
-      jobPromise.then((job) => res.json({ job, state: swarm.getSnapshot() }));
+      jobPromise
+        .then((job) => res.json({ job, state: swarm.getSnapshot() }))
+        .catch(next);
       return;
     }
 
     setImmediate(() => {
       res.status(202).json({ accepted: true, state: swarm.getSnapshot() });
     });
-    void jobPromise;
+    void jobPromise.catch((err) => console.error("[Phantom Swarm] job failed:", err));
   });
 
-  app.post("/api/demo", (req, res) => {
+  app.post("/api/demo", (req, res, next) => {
     if (swarm.demoRunning) {
       return res.status(409).json({ error: "Demo is already running" });
     }
     const demoPromise = swarm.runDemo();
     if (req.body?.wait === true) {
-      demoPromise.then(() => res.json({ ok: true, state: swarm.getSnapshot() }));
+      demoPromise
+        .then(() => res.json({ ok: true, state: swarm.getSnapshot() }))
+        .catch(next);
       return;
     }
     setImmediate(() => {
       res.status(202).json({ accepted: true, state: swarm.getSnapshot() });
     });
-    void demoPromise;
+    void demoPromise.catch((err) => console.error("[Phantom Swarm] demo failed:", err));
   });
+
+  // Structured JSON error handler for /api/* routes (prevents opaque HTML 500s)
+  app.use(
+    "/api",
+    (
+      err: unknown,
+      _req: express.Request,
+      res: express.Response,
+      _next: express.NextFunction
+    ) => {
+      console.error("[Phantom Swarm API Error]", err);
+      const message = err instanceof Error ? err.message : "Internal server error";
+      if (!res.headersSent) {
+        res.status(500).json({ error: message });
+      }
+    }
+  );
 
   return { app, swarm };
 }

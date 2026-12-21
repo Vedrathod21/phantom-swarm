@@ -5,15 +5,17 @@
  */
 
 import {
-  HeartbeatPayload,
-  NodeInfo,
   NodeStatus,
-  NormalizedJobRequest,
-  WorkChunk,
   computeNodeHealthScore,
   isNodeAvailable,
-} from "./models.ts";
-import { dispatchChunkToRealNode } from "./realDispatch.ts";
+} from "./models.js";
+import type {
+  HeartbeatPayload,
+  NodeInfo,
+  NormalizedJobRequest,
+  WorkChunk,
+} from "./models.js";
+import { dispatchChunkToRealNode } from "./realDispatch.js";
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));

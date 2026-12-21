@@ -7,46 +7,49 @@
 
 import crypto from "node:crypto";
 import {
-  AnalyticsSummary,
-  AuditEntry,
   Capability,
   ChunkStatus,
-  DeviceTokenRecord,
-  HeartbeatPayload,
-  Job,
   JobMode,
-  JobRequest,
   JobStatus,
-  LogEntry,
-  ModelRecord,
-  NodeInfo,
   NodeStatus,
-  SwarmState,
-  WorkChunk,
   computeNodeHealthScore,
   createNodeInfo,
   isNodeAvailable,
   normalizeJobRequest,
-} from "./models.ts";
+} from "./models.js";
+import type {
+  AnalyticsSummary,
+  AuditEntry,
+  DeviceTokenRecord,
+  HeartbeatPayload,
+  Job,
+  JobRequest,
+  LogEntry,
+  ModelRecord,
+  NodeInfo,
+  SwarmState,
+  WorkChunk,
+} from "./models.js";
 import {
   DEFAULT_BACKENDS,
   DEFAULT_MODELS,
   evaluateModelCompatibility,
-} from "./engines.ts";
-import { NodeAgent } from "./nodeAgent.ts";
+} from "./engines.js";
+import { NodeAgent } from "./nodeAgent.js";
 import {
   generateDeviceToken,
   toPublicToken,
   verifyEnvNodeSecret,
   verifySecret,
-} from "./security.ts";
-import { StorageAdapter, createDefaultStorage } from "./storage.ts";
+} from "./security.js";
+import { createDefaultStorage } from "./storage.js";
+import type { StorageAdapter } from "./storage.js";
 import {
-  SchedulerPolicyId,
   getSchedulerStrategy,
   isValidSchedulerPolicy,
   listSchedulerDescriptors,
-} from "./schedulerPlugins.ts";
+} from "./schedulerPlugins.js";
+import type { SchedulerPolicyId } from "./schedulerPlugins.js";
 
 export const DEMO_PROMPTS = [
   "A cinematic wide shot of an ancient library floating in deep space, golden light, volumetric clouds, 8k",

@@ -4,7 +4,8 @@
  * rewriting the core orchestrator.
  */
 
-import { Capability, NodeInfo, computeNodeHealthScore } from "./models.ts";
+import { computeNodeHealthScore } from "./models.js";
+import type { Capability, NodeInfo } from "./models.js";
 
 export type SchedulerPolicyId = "balanced" | "coolest-first" | "fastest-first";
 

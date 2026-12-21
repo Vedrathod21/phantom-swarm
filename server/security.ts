@@ -6,7 +6,7 @@
 
 import crypto from "node:crypto";
 import type { NextFunction, Request, Response } from "express";
-import { DeviceTokenRecord, PublicDeviceToken } from "./models.ts";
+import type { DeviceTokenRecord, PublicDeviceToken } from "./models.js";
 
 export function hashSecret(secret: string, saltHex?: string): { salt: string; hash: string } {
   const salt = saltHex ?? crypto.randomBytes(16).toString("hex");

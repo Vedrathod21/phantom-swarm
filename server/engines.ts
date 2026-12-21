@@ -4,13 +4,13 @@
  * (stable-diffusion.cpp, llama.cpp, ONNX Runtime).
  */
 
-import {
+import { Capability } from "./models.js";
+import type {
   BackendDescriptor,
-  Capability,
   ModelCompatibilityView,
   ModelRecord,
   NodeInfo,
-} from "./models.ts";
+} from "./models.js";
 
 export const DEFAULT_BACKENDS: BackendDescriptor[] = [
   {

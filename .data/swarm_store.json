@@ -1,0 +1,423 @@
+{
+  "schema_version": 1,
+  "saved_at": "2026-12-21T08:48:26.889Z",
+  "nodes": [
+    {
+      "node_id": "6a7b297a",
+      "name": "Pixel-3a-Ghost",
+      "host": "10.0.0.11",
+      "port": 8080,
+      "status": "online",
+      "capabilities": [
+        "sd_txt2img",
+        "llm_inference"
+      ],
+      "cpu_cores": 8,
+      "cpu_usage_pct": 8,
+      "ram_mb": 4096,
+      "ram_free_mb": 2662,
+      "storage_total_mb": 64000,
+      "storage_free_mb": 22400,
+      "battery_pct": 91,
+      "charging": true,
+      "arch": "arm64-v8a",
+      "android_version": "12",
+      "accelerators": [
+        "cpu-neon"
+      ],
+      "thermal_limit_c": 72,
+      "current_temp_c": 35,
+      "load": 0,
+      "active_chunks": 0,
+      "network_latency_ms": 30,
+      "health_score": 93,
+      "source": "simulated",
+      "authorized": true,
+      "last_heartbeat": "2026-12-21T08:48:26.372Z",
+      "jobs_completed": 0,
+      "jobs_failed": 0,
+      "version": "0.3.0",
+      "metadata": {
+        "generation": "2019",
+        "soc": "Snapdragon 670",
+        "condition": "Dead screen"
+      }
+    },
+    {
+      "node_id": "880f315d",
+      "name": "Redmi-Note-8-Phantom",
+      "host": "10.0.0.12",
+      "port": 8080,
+      "status": "online",
+      "capabilities": [
+        "sd_txt2img",
+        "vae_decode"
+      ],
+      "cpu_cores": 8,
+      "cpu_usage_pct": 8,
+      "ram_mb": 4096,
+      "ram_free_mb": 2662,
+      "storage_total_mb": 64000,
+      "storage_free_mb": 18500,
+      "battery_pct": 100,
+      "charging": true,
+      "arch": "arm64-v8a",
+      "android_version": "11",
+      "accelerators": [
+        "cpu-neon",
+        "vulkan"
+      ],
+      "thermal_limit_c": 78,
+      "current_temp_c": 35,
+      "load": 0,
+      "active_chunks": 0,
+      "network_latency_ms": 18,
+      "health_score": 98,
+      "source": "simulated",
+      "authorized": true,
+      "last_heartbeat": "2026-12-21T08:48:26.373Z",
+      "jobs_completed": 0,
+      "jobs_failed": 0,
+      "version": "0.3.0",
+      "metadata": {
+        "generation": "2019",
+        "soc": "Snapdragon 665",
+        "condition": "No battery"
+      }
+    },
+    {
+      "node_id": "5f48cf30",
+      "name": "Galaxy-A50-Spectre",
+      "host": "10.0.0.13",
+      "port": 8080,
+      "status": "online",
+      "capabilities": [
+        "sd_txt2img",
+        "sd_img2img",
+        "upscale",
+        "llm_inference"
+      ],
+      "cpu_cores": 8,
+      "cpu_usage_pct": 8,
+      "ram_mb": 6144,
+      "ram_free_mb": 3994,
+      "storage_total_mb": 128000,
+      "storage_free_mb": 58000,
+      "battery_pct": 84,
+      "charging": true,
+      "arch": "arm64-v8a",
+      "android_version": "11",
+      "accelerators": [
+        "cpu-neon",
+        "nnapi"
+      ],
+      "thermal_limit_c": 80,
+      "current_temp_c": 35,
+      "load": 0,
+      "active_chunks": 0,
+      "network_latency_ms": 37,
+      "health_score": 98,
+      "source": "simulated",
+      "authorized": true,
+      "last_heartbeat": "2026-12-21T08:48:26.373Z",
+      "jobs_completed": 0,
+      "jobs_failed": 0,
+      "version": "0.3.0",
+      "metadata": {
+        "generation": "2019",
+        "soc": "Exynos 9610",
+        "condition": "Cracked AMOLED"
+      }
+    },
+    {
+      "node_id": "9aa34253",
+      "name": "Moto-G-Power-Echo",
+      "host": "10.0.0.14",
+      "port": 8080,
+      "status": "online",
+      "capabilities": [
+        "sd_txt2img",
+        "latent_parallel"
+      ],
+      "cpu_cores": 8,
+      "cpu_usage_pct": 8,
+      "ram_mb": 4096,
+      "ram_free_mb": 2662,
+      "storage_total_mb": 64000,
+      "storage_free_mb": 31000,
+      "battery_pct": 78,
+      "charging": true,
+      "arch": "arm64-v8a",
+      "android_version": "10",
+      "accelerators": [
+        "cpu-neon"
+      ],
+      "thermal_limit_c": 75,
+      "current_temp_c": 35,
+      "load": 0,
+      "active_chunks": 0,
+      "network_latency_ms": 20,
+      "health_score": 96,
+      "source": "simulated",
+      "authorized": true,
+      "last_heartbeat": "2026-12-21T08:48:26.373Z",
+      "jobs_completed": 0,
+      "jobs_failed": 0,
+      "version": "0.3.0",
+      "metadata": {
+        "generation": "2020",
+        "soc": "Snapdragon 665",
+        "condition": "Dead camera"
+      }
+    }
+  ],
+  "jobs": [],
+  "models": [
+    {
+      "id": "sd1.5-q4",
+      "name": "Stable Diffusion 1.5 (Q4_0)",
+      "backend": "stable-diffusion.cpp",
+      "task": "image",
+      "quantization": "Q4_0",
+      "ram_required_mb": 2600,
+      "storage_required_mb": 1900,
+      "min_cores": 4,
+      "required_capability": "sd_txt2img",
+      "version": "1.5",
+      "availability": "simulated",
+      "notes": "Baseline mobile-friendly diffusion checkpoint for 4 GB+ Android phones."
+    },
+    {
+      "id": "sdxl-lightning-q4",
+      "name": "SDXL Lightning 4-step (Q4_0)",
+      "backend": "stable-diffusion.cpp",
+      "task": "image",
+      "quantization": "Q4_0",
+      "ram_required_mb": 5200,
+      "storage_required_mb": 3900,
+      "min_cores": 8,
+      "required_capability": "sd_txt2img",
+      "version": "1.0",
+      "availability": "requires_weights",
+      "notes": "Requires 6 GB+ RAM nodes; automatically excluded from 4 GB devices."
+    },
+    {
+      "id": "tinyllama-1.1b-q4",
+      "name": "TinyLlama 1.1B Chat (Q4_K_M)",
+      "backend": "llama.cpp",
+      "task": "llm",
+      "quantization": "Q4_K_M",
+      "ram_required_mb": 1400,
+      "storage_required_mb": 850,
+      "min_cores": 4,
+      "required_capability": "llm_inference",
+      "version": "1.1",
+      "availability": "requires_weights",
+      "notes": "Compact prompt expansion & summarization model suitable for older phones."
+    },
+    {
+      "id": "phi-3-mini-q4",
+      "name": "Phi-3 Mini 3.8B (Q4_K_M)",
+      "backend": "llama.cpp",
+      "task": "llm",
+      "quantization": "Q4_K_M",
+      "ram_required_mb": 3600,
+      "storage_required_mb": 2500,
+      "min_cores": 6,
+      "required_capability": "llm_inference",
+      "version": "3.8b",
+      "availability": "requires_weights",
+      "notes": "Best suited for 6 GB+ RAM nodes with sustained cooling."
+    },
+    {
+      "id": "esrgan-x2-onnx",
+      "name": "Real-ESRGAN x2 (FP16 ONNX)",
+      "backend": "onnx-runtime",
+      "task": "image",
+      "quantization": "FP16",
+      "ram_required_mb": 1200,
+      "storage_required_mb": 180,
+      "min_cores": 4,
+      "required_capability": "upscale",
+      "version": "2x",
+      "availability": "requires_weights",
+      "notes": "Lightweight post-render upscaler runnable on heterogeneous mid-range nodes."
+    },
+    {
+      "id": "latent-video-preview",
+      "name": "Latent Keyframe Splitter (Simulated)",
+      "backend": "simulated-svg",
+      "task": "video",
+      "quantization": "procedural",
+      "ram_required_mb": 512,
+      "storage_required_mb": 10,
+      "min_cores": 2,
+      "required_capability": "sd_txt2img",
+      "version": "0.3",
+      "availability": "simulated",
+      "notes": "Active prototype splitting video prompts into overlapping temporal windows across swarm peers."
+    }
+  ],
+  "tokens": [],
+  "audit_logs": [
+    {
+      "id": "44974664",
+      "timestamp": "2026-12-21T08:44:45.055Z",
+      "actor": "bootstrap",
+      "action": "node:register",
+      "target": "9aa34253",
+      "status": "ok",
+      "detail": "Moto-G-Power-Echo (simulated, 4096 MB RAM)"
+    },
+    {
+      "id": "cffa79d2",
+      "timestamp": "2026-12-21T08:44:45.054Z",
+      "actor": "bootstrap",
+      "action": "node:register",
+      "target": "5f48cf30",
+      "status": "ok",
+      "detail": "Galaxy-A50-Spectre (simulated, 6144 MB RAM)"
+    },
+    {
+      "id": "6aa54d80",
+      "timestamp": "2026-12-21T08:44:45.054Z",
+      "actor": "bootstrap",
+      "action": "node:register",
+      "target": "880f315d",
+      "status": "ok",
+      "detail": "Redmi-Note-8-Phantom (simulated, 4096 MB RAM)"
+    },
+    {
+      "id": "bc2d564f",
+      "timestamp": "2026-12-21T08:44:45.054Z",
+      "actor": "bootstrap",
+      "action": "node:register",
+      "target": "6a7b297a",
+      "status": "ok",
+      "detail": "Pixel-3a-Ghost (simulated, 4096 MB RAM)"
+    }
+  ],
+  "logs": [
+    {
+      "id": "8652dcd9",
+      "timestamp": "2026-12-21T08:48:26.373Z",
+      "level": "success",
+      "message": "Swarm online — 4 phone node(s) synced"
+    },
+    {
+      "id": "0b628b5f",
+      "timestamp": "2026-12-21T08:48:26.373Z",
+      "level": "info",
+      "message": "Node 9aa34253 online — Moto-G-Power-Echo"
+    },
+    {
+      "id": "9c787171",
+      "timestamp": "2026-12-21T08:48:26.373Z",
+      "level": "info",
+      "message": "Node 5f48cf30 online — Galaxy-A50-Spectre"
+    },
+    {
+      "id": "3e10a942",
+      "timestamp": "2026-12-21T08:48:26.373Z",
+      "level": "info",
+      "message": "Node 880f315d online — Redmi-Note-8-Phantom"
+    },
+    {
+      "id": "05a51f21",
+      "timestamp": "2026-12-21T08:48:26.373Z",
+      "level": "info",
+      "message": "Node 6a7b297a online — Pixel-3a-Ghost"
+    },
+    {
+      "id": "75c7334a",
+      "timestamp": "2026-12-21T08:46:23.836Z",
+      "level": "success",
+      "message": "Swarm online — 4 phone node(s) synced"
+    },
+    {
+      "id": "3287b64f",
+      "timestamp": "2026-12-21T08:46:23.836Z",
+      "level": "info",
+      "message": "Node 9aa34253 online — Moto-G-Power-Echo"
+    },
+    {
+      "id": "572caf20",
+      "timestamp": "2026-12-21T08:46:23.836Z",
+      "level": "info",
+      "message": "Node 5f48cf30 online — Galaxy-A50-Spectre"
+    },
+    {
+      "id": "253bb567",
+      "timestamp": "2026-12-21T08:46:23.836Z",
+      "level": "info",
+      "message": "Node 880f315d online — Redmi-Note-8-Phantom"
+    },
+    {
+      "id": "d9f0fbc2",
+      "timestamp": "2026-12-21T08:46:23.836Z",
+      "level": "info",
+      "message": "Node 6a7b297a online — Pixel-3a-Ghost"
+    },
+    {
+      "id": "7c280bd4",
+      "timestamp": "2026-12-21T08:44:45.055Z",
+      "level": "success",
+      "message": "Swarm online — 4 phone node(s) synced"
+    },
+    {
+      "id": "6b7fb314",
+      "timestamp": "2026-12-21T08:44:45.055Z",
+      "level": "info",
+      "message": "Node 9aa34253 online — Moto-G-Power-Echo"
+    },
+    {
+      "id": "3d19434f",
+      "timestamp": "2026-12-21T08:44:45.055Z",
+      "level": "info",
+      "message": "Node 5f48cf30 online — Galaxy-A50-Spectre"
+    },
+    {
+      "id": "834c5f02",
+      "timestamp": "2026-12-21T08:44:45.055Z",
+      "level": "info",
+      "message": "Node 880f315d online — Redmi-Note-8-Phantom"
+    },
+    {
+      "id": "4991f864",
+      "timestamp": "2026-12-21T08:44:45.055Z",
+      "level": "info",
+      "message": "Node 6a7b297a online — Pixel-3a-Ghost"
+    },
+    {
+      "id": "e681560a",
+      "timestamp": "2026-12-21T08:44:45.055Z",
+      "level": "info",
+      "message": "Registered node 9aa34253 (Moto-G-Power-Echo)"
+    },
+    {
+      "id": "4530a75e",
+      "timestamp": "2026-12-21T08:44:45.054Z",
+      "level": "info",
+      "message": "Registered node 5f48cf30 (Galaxy-A50-Spectre)"
+    },
+    {
+      "id": "f6ac02a4",
+      "timestamp": "2026-12-21T08:44:45.054Z",
+      "level": "info",
+      "message": "Registered node 880f315d (Redmi-Note-8-Phantom)"
+    },
+    {
+      "id": "a3f72a52",
+      "timestamp": "2026-12-21T08:44:45.054Z",
+      "level": "info",
+      "message": "Registered node 6a7b297a (Pixel-3a-Ghost)"
+    }
+  ],
+  "active_scheduler": "balanced",
+  "counters": {
+    "total_jobs": 0,
+    "completed_jobs": 0,
+    "failed_jobs": 0,
+    "total_failovers": 0
+  }
+}

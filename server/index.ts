@@ -3,7 +3,7 @@ import express from "express";
 import path from "node:path";
 import { WebSocketServer, WebSocket } from "ws";
 import { createServer as createViteServer } from "vite";
-import { createApiApp } from "./app.ts";
+import { createApiApp } from "./app.js";
 
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = "0.0.0.0";

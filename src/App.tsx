@@ -120,7 +120,10 @@ export default function App() {
   const fetchState = useCallback(async () => {
     try {
       const res = await fetch("/api/state");
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      if (!res.ok) {
+        const body = await res.json().catch(() => null);
+        throw new Error(body?.error ? `HTTP ${res.status}: ${body.error}` : `HTTP ${res.status}`);
+      }
       const data: SwarmState = await res.json();
       setState(data);
       setError(null);
